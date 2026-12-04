@@ -2,6 +2,8 @@
 /db.sqlite3
 /.env
 /.venv/
+/.vercel/
+/staticfiles/
 /tmp/
 __pycache__/
 *.py[cod]

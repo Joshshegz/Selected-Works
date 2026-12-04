@@ -40,6 +40,29 @@ Local accounts and workspace data are stored in SQLite, and uploaded CVs are sto
 
 CV import sends extracted text to the external AI service after you consent. Remove sensitive client details before uploading. Résumé tailoring sends the job description and eligible career evidence after you consent, excluding entries marked client-private.
 
+## Deploy to Vercel
+
+1. Import the GitHub repository into Vercel. Use the repository root and the Django framework preset. Vercel discovers the WSGI application from `manage.py` and collects static assets automatically. [Vercel’s Django guide](https://vercel.com/docs/frameworks/full-stack/django)
+2. Connect a PostgreSQL database through the Marketplace, such as Neon, or use an existing PostgreSQL instance. Check that the production connection string is available as `DATABASE_URL`. [Postgres on Vercel](https://vercel.com/docs/postgres)
+3. Create a private S3-compatible bucket for uploaded CVs. Keep public access disabled and use credentials scoped to the bucket. AWS S3 and Cloudflare R2 both support this configuration. [Cloudflare R2 credentials](https://developers.cloudflare.com/r2/api/s3/tokens/)
+4. Add the settings below under **Project Settings → Environment Variables** for **Production**. Enable Vercel’s system environment variables so Django can recognize the deployment host. Use separate resources and secrets if you enable **Preview** deployments. [Vercel environment variables](https://vercel.com/docs/environment-variables/managing-environment-variables)
+
+| Variable | Value |
+| --- | --- |
+| `DATABASE_URL` | PostgreSQL connection string from your database provider |
+| `DJANGO_SECRET_KEY` | A new signing key generated using the command above |
+| `GROQ_API_KEY` | Server-side API key for CV import and résumé tailoring |
+| `CV_STORAGE_BUCKET` | Private bucket name |
+| `CV_STORAGE_REGION` | AWS bucket region, or `auto` for Cloudflare R2 |
+| `CV_STORAGE_ACCESS_KEY_ID` | Bucket access key ID |
+| `CV_STORAGE_SECRET_ACCESS_KEY` | Bucket access key secret |
+| `CV_STORAGE_ENDPOINT_URL` | S3 API endpoint for an S3-compatible service such as R2. Leave blank for AWS S3. |
+| `DJANGO_ALLOWED_HOSTS` | Additional hostnames, separated by commas, if needed for custom domains |
+
+Set the database URL, signing key, AI key, and storage credentials as secrets. For the first deployment, set the Vercel build command to `python manage.py migrate --noinput` to create the database tables before the app goes live. Vercel runs static collection independently. A fresh production database starts empty.
+
+After deploying, sign up with a test account, import a sample PDF or DOCX, and generate and download a résumé. CV uploads on Vercel are limited to 4 MB to leave room for the surrounding form data. [Vercel’s request limit](https://vercel.com/docs/functions/limitations#request-body-size)
+
 ## Run tests
 
 ```powershell
