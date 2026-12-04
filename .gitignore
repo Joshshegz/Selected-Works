@@ -1,6 +1,7 @@
 /private_uploads/
 /db.sqlite3
 /.env
+/.venv/
 /tmp/
 __pycache__/
 *.py[cod]
