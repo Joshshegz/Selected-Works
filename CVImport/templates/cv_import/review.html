@@ -1,0 +1,168 @@
+{% extends "cv_import/import_base.html" %}
+{% load static %}
+
+{% block title %}Review CV Import{% endblock %}
+{% block extra_head %}
+  {{ block.super }}
+  <script src="{% static 'cv_import/review.js' %}" defer></script>
+{% endblock %}
+
+{% block content %}
+  {% include "cv_import/page_header.html" with active="review" %}
+  {% if not pending_count %}<h2>CV Import Complete</h2>{% endif %}
+  {% if pending_count %}
+    {% include "cv_import/steps.html" with step="review" only %}
+  {% else %}
+    {% include "cv_import/steps.html" with step="save" only %}
+  {% endif %}
+  <div class="import-card import-summary review-summary">
+    <div class="import-file-mark" aria-hidden="true"></div>
+    <div class="review-file">
+      {% if pending_count %}
+        <h2>{{ pending_count }} entr{{ pending_count|pluralize:"y,ies" }} to review</h2>
+        <p>{{ cv_import.filename }}</p>
+      {% else %}
+        <h2>{{ cv_import.filename }}</h2>
+        <p>{{ saved_blocks|length }} saved{% if discarded_count %} · {{ discarded_count }} left out{% endif %}</p>
+      {% endif %}
+    </div>
+    {% if checks %}<span class="import-tag warning">{{ checks }} need date review</span>{% endif %}
+  </div>
+  {% if pending_count %}
+    {% if has_errors %}<p class="errorlist" role="alert">Correct the highlighted fields before saving.</p>{% endif %}
+    <div class="review-layout">
+      <nav class="review-jump" aria-label="Jump to section">
+        {% for section, rows in sections.items %}
+          {% if rows %}
+            <a href="#{{ section|slugify }}"><span>{{ section }}</span><span class="review-count">{{ rows|length }}</span></a>
+          {% endif %}
+        {% endfor %}
+      </nav>
+      <form class="review-form" method="post" novalidate data-import-review>
+      {% csrf_token %}
+      {% for section, rows in sections.items %}
+        {% if rows %}
+          <section class="import-section review-section" id="{{ section|slugify }}">
+            <h2>{{ section }}</h2>
+            {% for row in rows %}
+              <details class="review-card" data-import-block{% if row.skip %} data-skipped{% endif %}{% if row.form.errors or row.form.candidate_name %} open{% endif %}>
+                <summary class="review-card-toggle">
+                  <span class="review-card-label">
+                    {% if row.form.title %}
+                      <strong>{{ row.form.title.value|default:row.block.get_kind_display }}</strong>
+                      {% if row.form.organization.value %}<span>{{ row.form.organization.value }}</span>{% endif %}
+                    {% else %}
+                      <strong>{{ row.block.get_kind_display }}</strong>
+                      {% if row.form.candidate_name %}<span>{{ row.form.candidate_name.value }}</span>{% else %}<span>{{ row.form.text.value|truncatechars:85 }}</span>{% endif %}
+                    {% endif %}
+                  </span>
+                  <span class="review-badges">
+                    {% if row.form.errors %}<span class="import-tag warning review-active-tag">Needs correction</span>
+                    {% elif row.needs_dates %}<span class="import-tag warning review-active-tag">Check dates</span>{% endif %}
+                    {% if row.form.suggestion_count %}<span class="import-tag review-active-tag">{{ row.form.suggestion_count }} achievement{{ row.form.suggestion_count|pluralize }}</span>{% endif %}
+                    <span class="import-tag review-skipped-tag">Left out</span>
+                  </span>
+                  <span class="review-chevron" aria-hidden="true"></span>
+                </summary>
+                <div class="review-card-body">
+                  <header class="import-card-header">
+                    <label class="skip-entry">
+                      <input type="checkbox" name="{{ row.form.prefix }}-skip" data-skip{% if row.skip %} checked{% endif %}>
+                      Leave out this entry
+                    </label>
+                  </header>
+                <div class="import-fields" data-import-fields>
+                  {{ row.form.non_field_errors }}
+                  {% if row.form.candidate_name %}
+                    <div class="import-grid">
+                      {% include "cv_import/field.html" with field=row.form.candidate_name only %}
+                      {% include "cv_import/field.html" with field=row.form.contact only %}
+                    </div>
+                  {% elif row.form.text %}
+                    <div class="import-field">
+                      <label for="{{ row.form.text.id_for_label }}">{{ row.block.get_kind_display }}</label>
+                      {{ row.form.text.errors }}
+                      {{ row.form.text }}
+                    </div>
+                  {% else %}
+                    <div class="import-grid">
+                      {% include "cv_import/field.html" with field=row.form.title only %}
+                      {% include "cv_import/field.html" with field=row.form.role only %}
+                      {% include "cv_import/field.html" with field=row.form.organization only %}
+                      {% include "cv_import/field.html" with field=row.form.start_date only %}
+                      {% include "cv_import/field.html" with field=row.form.end_date only %}
+                      {% include "cv_import/field.html" with field=row.form.kind only %}
+                      {% include "cv_import/field.html" with field=row.form.source_dates only %}
+                    </div>
+                    <label class="import-private">{{ row.form.client_details_private }} Keep client details private</label>
+                    {% include "cv_import/field.html" with field=row.form.responsibilities only %}
+                    <div class="import-achievements" data-achievements data-start="{{ row.form.suggestion_count }}" data-limit="{{ row.form.max_extra_achievements }}">
+                      <h3>{% if row.form.suggestion_count %}Achievements found: {{ row.form.suggestion_count }}{% else %}Achievements{% endif %}</h3>
+                      <p>Change the type for team results or achievements you want to leave out.</p>
+                      {{ row.form.extra_count }}
+                      {{ row.form.extra_count.errors }}
+                      <div data-achievement-rows>
+                        {% for achievement, classification in row.form.achievement_fields %}
+                          <div class="import-grid achievement-fields">
+                            {% include "cv_import/field.html" with field=achievement only %}
+                            {% include "cv_import/field.html" with field=classification only %}
+                          </div>
+                        {% endfor %}
+                      </div>
+                      <template data-achievement-template>
+                        <div class="import-grid achievement-fields">
+                          <div class="import-field">
+                            <label for="id_{{ row.form.prefix }}-achievement___INDEX__">Achievement</label>
+                            <textarea rows="2" name="{{ row.form.prefix }}-achievement___INDEX__" id="id_{{ row.form.prefix }}-achievement___INDEX__"></textarea>
+                          </div>
+                          <div class="import-field">
+                            <label for="id_{{ row.form.prefix }}-classification___INDEX__">Type of achievement</label>
+                            <select name="{{ row.form.prefix }}-classification___INDEX__" id="id_{{ row.form.prefix }}-classification___INDEX__">
+                              {% for value, label in row.form.achievement_types %}<option value="{{ value }}">{{ label }}</option>{% endfor %}
+                            </select>
+                          </div>
+                        </div>
+                      </template>
+                      <button class="import-button secondary add-import-achievement" type="button" data-add-achievement hidden>+ Add achievement</button>
+                    </div>
+                  {% endif %}
+                  <details>
+                    <summary>Extracted text</summary>
+                    <p class="description">{{ row.block.source_text }}</p>
+                  </details>
+                </div>
+                </div>
+              </details>
+            {% endfor %}
+          </section>
+        {% endif %}
+      {% endfor %}
+      <div class="import-actions sticky-actions">
+        <button class="import-button" type="submit" data-save-import>Save {{ selected_count }} entr{{ selected_count|pluralize:"y,ies" }}</button>
+        <a class="import-button secondary" href="{% url 'experience:entry_add' %}">Add Entry</a>
+        <a class="cancel-import" href="{% url 'cv_import:list' %}">Cancel review</a>
+      </div>
+      </form>
+    </div>
+  {% endif %}
+  {% if saved_blocks %}
+    <section class="import-section">
+      <h2>Saved entries</h2>
+      {% for saved in saved_blocks %}
+        <div class="import-card">
+          <h3>{{ saved.get_kind_display }}</h3>
+          {% if saved.entry %}
+            <a href="{% url 'experience:entry_detail' saved.entry_id %}">{{ saved.entry.title }}</a>
+          {% elif saved.reviewed_text %}
+            <p class="description">{{ saved.reviewed_text }}</p>
+          {% else %}
+            <p>This entry is no longer in My Experience.</p>
+          {% endif %}
+        </div>
+      {% endfor %}
+    </section>
+  {% endif %}
+  {% if not pending_count %}
+    <p class="import-actions"><a class="import-button" href="{% url 'experience:entry_list' %}">Go to My Experience</a></p>
+  {% endif %}
+{% endblock %}

@@ -1,0 +1,38 @@
+{% extends "experience/base.html" %}
+{% load static %}
+
+{% block title %}{% if editing %}Edit{% else %}Review{% endif %} {{ import_block.get_kind_display }}{% endblock %}
+{% block extra_head %}
+  <link rel="stylesheet" href="{% static 'experience/entry_list.css' %}">
+{% endblock %}
+{% block content %}
+  <div class="entry-editor">
+  <a class="experience-back" href="{% url 'experience:entry_list' %}">Back to My Experience</a>
+  <div class="experience-heading"><h1>{% if editing %}Edit{% else %}Review{% endif %} {{ import_block.get_kind_display }}</h1></div>
+  <form class="experience-card entry-form" method="post">
+    {% csrf_token %}
+    {{ form.non_field_errors }}
+    <div class="entry-fields">
+      {% for field in form %}
+        <div class="entry-field">
+          {% if editing and field.name == "text" %}<label for="{{ field.id_for_label }}">Saved {{ import_block.get_kind_display|lower }}</label>{% else %}{{ field.label_tag }}{% endif %}
+          {{ field }}{{ field.errors }}
+        </div>
+      {% endfor %}
+    </div>
+    <details{% if not editing %} open{% endif %}>
+      <summary>Original CV text</summary>
+      <p class="description">{{ import_block.source_text }}</p>
+    </details>
+    <div class="experience-actions">
+      {% if editing %}
+        <button class="experience-button primary" type="submit">Save changes</button>
+        <a class="experience-button" href="{% url 'experience:entry_list' %}">Cancel</a>
+      {% else %}
+        <button class="experience-button primary" type="submit">Approve and Save</button>
+        <a class="experience-button" href="{% url 'cv_import:review' import_block.cv_import_id %}">Cancel</a>
+      {% endif %}
+    </div>
+  </form>
+  </div>
+{% endblock %}

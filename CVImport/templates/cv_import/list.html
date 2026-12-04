@@ -1,0 +1,37 @@
+{% extends "cv_import/import_base.html" %}
+
+{% block title %}CV Imports{% endblock %}
+{% block content %}
+  {% include "cv_import/page_header.html" with active="history" %}
+  <div class="import-list-title">
+    <h2>CV Imports</h2>
+    {% if imports %}<a class="import-button" href="{% url 'cv_import:upload' %}">Upload a CV</a>{% endif %}
+  </div>
+  {% if imports %}
+    <ul class="import-history">
+      {% for item in imports %}
+        <li class="import-card import-history-row">
+          <div class="import-file-mark" aria-hidden="true"></div>
+          <div class="import-file-details">
+            <h2>{{ item.filename }}</h2>
+            <p>{{ item.entry_count }} entr{{ item.entry_count|pluralize:"y,ies" }} found</p>
+          </div>
+          {% if item.pending_count %}
+            <span class="import-tag warning">{{ item.pending_count }} to review</span>
+          {% else %}
+            <span class="import-tag">Review complete</span>
+          {% endif %}
+          <a class="import-button secondary" href="{% url 'cv_import:review' item.pk %}" aria-label="{% if item.pending_count %}Review{% else %}View{% endif %} {{ item.filename }}">{% if item.pending_count %}Review{% else %}View import{% endif %}</a>
+        </li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <section class="import-card import-empty" aria-labelledby="import-empty-title">
+      <div class="import-file-mark" aria-hidden="true"></div>
+      <h2 id="import-empty-title">Import your first CV</h2>
+      <p>Review the extracted entries before adding them to My Experience.</p>
+      <a class="import-button" href="{% url 'cv_import:upload' %}">Upload a CV</a>
+      <p class="import-formats">PDF or DOCX · Up to 5 MB</p>
+    </section>
+  {% endif %}
+{% endblock %}

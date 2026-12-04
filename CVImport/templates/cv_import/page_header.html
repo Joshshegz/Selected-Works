@@ -1,0 +1,10 @@
+<header class="import-page-heading">
+  <p class="import-breadcrumb"><a href="{% url 'experience:entry_list' %}">My Experience</a> / CV Import</p>
+  <h1>CV Import &amp; Review</h1>
+</header>
+<nav class="workspace-tabs" aria-label="CV import workspace">
+  <a href="{% url 'cv_import:list' %}"{% if active == "history" %} aria-current="page"{% endif %}>Prior CV Imports</a>
+  <a href="{% url 'cv_import:upload' %}"{% if active == "upload" %} aria-current="page"{% endif %}>Upload a CV</a>
+  {% if cv_import %}<a href="{% url 'cv_import:review' cv_import.pk %}" aria-current="page">Review Extracted Entries</a>
+  {% else %}<span aria-disabled="true">Review Extracted Entries</span>{% endif %}
+</nav>

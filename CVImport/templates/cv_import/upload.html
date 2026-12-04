@@ -1,0 +1,27 @@
+{% extends "cv_import/import_base.html" %}
+
+{% block title %}Upload a CV{% endblock %}
+{% block content %}
+  {% include "cv_import/page_header.html" with active="upload" %}
+  {% include "cv_import/steps.html" with step="upload" only %}
+  {% if form.file.errors %}
+    <div class="import-card upload-error" role="alert">
+      <div><h2>We couldn’t import that file</h2>{% for error in form.file.errors %}<p>{{ error }}</p>{% endfor %}</div>
+      <a class="import-button secondary" href="{% url 'cv_import:upload' %}">Try another file</a>
+    </div>
+  {% endif %}
+  <form class="import-card" method="post" enctype="multipart/form-data">
+    {% csrf_token %}
+    <div>
+      <h2>Upload a CV</h2>
+      <p class="import-formats">Choose a text-based PDF or DOCX.</p>
+    </div>
+    {% include "cv_import/field.html" with field=form.file only %}
+    {{ form.ai_consent.errors }}
+    <div class="import-consent">{{ form.ai_consent }} {{ form.ai_consent.label_tag }}</div>
+    <div class="import-actions">
+      <button class="import-button" type="submit" data-pending-label="Extracting CV…">Extract and review CV</button>
+      <a class="import-button secondary" href="{% url 'cv_import:list' %}">Cancel</a>
+    </div>
+  </form>
+{% endblock %}
