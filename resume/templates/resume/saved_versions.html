@@ -1,0 +1,45 @@
+{% extends "resume/workspace_base.html" %}
+
+{% block title %}Saved Versions{% endblock %}
+{% block content %}
+  <div class="versions-page">
+  <div class="screen-heading">
+    <div><h1>Saved Versions</h1><p class="screen-muted">Saved versions keep the work you chose for each application.</p></div>
+    <a class="resume-button version-new" href="{% url 'resume:posting_list' %}">{% include "experience/icon.html" with icon="add" only %}New résumé</a>
+  </div>
+  <div class="versions-workspace">
+  <section aria-labelledby="saved-list-title" class="versions-list-panel">
+  <h2 id="saved-list-title">Saved résumés</h2>
+  <ul class="versions-list">
+    {% for version in versions %}
+      <li class="resume-card version-row{% if version.pk == draft.pk %} version-selected{% endif %}">
+        <div>
+        <h2>
+          <a href="{% url 'resume:export_preview' version.pk %}#resume-preview"{% if version.pk == draft.pk %} aria-current="true"{% endif %}>
+            {% if version.posting.title %}{{ version.posting.title }}{% else %}{{ version.posting.description|truncatechars:70 }}{% endif %}{% if version.is_copy %} <span class="resume-tag">Copy</span>{% endif %}
+          </a>
+        </h2>
+        <p class="screen-muted">{% if version.posting.employer %}{{ version.posting.employer }} · {% endif %}Saved {{ version.created_at|date:"M j, Y" }}</p>
+        </div>
+        <div class="resume-tools">
+          <a class="resume-button secondary" href="{% url 'resume:draft' version.pk %}">Open</a>
+          <form method="post" action="{% url 'resume:duplicate' version.pk %}">{% csrf_token %}<button class="resume-button secondary" type="submit">Duplicate</button></form>
+          <a class="resume-button" href="{% url 'resume:export_preview' version.pk %}#resume-preview">Export</a>
+        </div>
+      </li>
+    {% empty %}
+      <li class="resume-card screen-empty">You haven’t saved a résumé version yet.</li>
+    {% endfor %}
+  </ul>
+  </section>
+  {% if draft %}
+    {% include "resume/export_preview.html" %}
+  {% else %}
+    <section class="resume-card screen-empty" aria-label="Export preview">
+      <h2>Export preview</h2>
+      <p class="resume-muted">Save a résumé to preview or download it.</p>
+    </section>
+  {% endif %}
+  </div>
+  </div>
+{% endblock %}

@@ -1,0 +1,19 @@
+{% extends "resume/workspace_base.html" %}
+
+{% block title %}Add Job Posting{% endblock %}
+{% block content %}
+  <header class="screen-heading"><h1>Add Job Posting</h1></header>
+  <form class="resume-card resume-job new-posting-form" method="post">
+    {% csrf_token %}
+    {{ form.non_field_errors }}
+    <div class="tailor-job-fields">
+      <div>{{ form.title.label_tag }}{{ form.title.errors }}{{ form.title }}</div>
+      <div>{{ form.employer.label_tag }}{{ form.employer.errors }}{{ form.employer }}</div>
+    </div>
+    {{ form.description.label_tag }}{{ form.description.errors }}{{ form.description }}
+    <div class="resume-tools">
+      <button class="resume-button" type="submit">Save Job Posting</button>
+      <a class="resume-button secondary" href="{% url 'resume:posting_list' %}">Cancel</a>
+    </div>
+  </form>
+{% endblock %}

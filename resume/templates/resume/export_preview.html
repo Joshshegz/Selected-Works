@@ -1,0 +1,27 @@
+  <section class="export-panel" id="resume-preview" aria-label="Export résumé">
+    <form class="resume-card export-options" method="get" action="{% url 'resume:export_preview' draft.pk %}">
+      <fieldset>
+        <legend class="visually-hidden">Export format</legend>
+        <div class="export-formats">
+          <label><input type="radio" name="format" value="pdf" checked><span>PDF (.pdf)</span></label>
+          <label><input type="radio" name="format" value="docx"><span>Word (.docx)</span></label>
+        </div>
+      </fieldset>
+      <button class="resume-button" type="submit">
+        {% include "experience/icon.html" with icon="download" only %}
+        <span class="download-pdf-label">Download PDF</span>
+        <span class="download-word-label">Download Word</span>
+      </button>
+    </form>
+    <article class="export-paper" aria-label="Résumé preview">
+        {% for kind, line in lines %}
+          {% if kind == "name" %}<h3 class="export-name">{{ line }}</h3>
+          {% elif kind == "section" %}<h3>{{ line }}</h3>
+          {% elif kind == "heading" %}<h4>{{ line }}</h4>
+          {% elif kind == "contact" %}<p class="export-contact">{{ line }}</p>
+          {% elif kind == "date" %}<p class="export-date">{{ line }}</p>
+          {% elif kind == "bullet" %}<p class="export-bullet">{{ line }}</p>
+          {% else %}<p class="export-text">{{ line }}</p>{% endif %}
+        {% endfor %}
+    </article>
+  </section>

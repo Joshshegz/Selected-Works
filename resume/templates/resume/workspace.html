@@ -1,0 +1,201 @@
+{% extends "resume/workspace_base.html" %}
+
+{% block title %}Tailor Résumé{% endblock %}
+{% block content %}
+  <header class="tailor-heading">
+    <h1>Tailor Résumé</h1>
+    <p class="resume-muted">{% if draft and draft.posting.title %}{{ draft.posting.title }}{% if draft.posting.employer %} · {{ draft.posting.employer }}{% endif %}{% else %}Paste a job, review what matches, then edit your draft.{% endif %}</p>
+  </header>
+  <nav class="workspace-tabs" aria-label="Tailoring workspace">
+    <a href="{% if active_posting %}{% url 'resume:posting_detail' active_posting.pk %}{% else %}{% url 'resume:posting_list' %}{% endif %}"{% if not draft %} aria-current="page"{% endif %}>1. Job Posting</a>
+    {% if draft %}<span aria-current="page">2. Draft Review</span>
+    {% elif review_draft %}<a href="{% url 'resume:draft' review_draft.pk %}">2. Draft Review</a>
+    {% else %}<span aria-disabled="true">2. Draft Review</span>{% endif %}
+  </nav>
+  <div class="resume-layout{% if not draft %} tailor-start{% endif %}">
+      {% if not draft %}
+        <section class="tailor-saved">
+          <div class="tailor-saved-heading">
+            <h2>Saved postings <span class="resume-tag">{{ postings|length }}</span></h2>
+            <a class="tailor-add-posting" href="{% url 'resume:posting_add' %}"><span aria-hidden="true">+</span> New</a>
+          </div>
+          <ul class="tailor-postings">
+            {% for posting in postings %}
+              <li>
+                <a class="tailor-posting" href="{% url 'resume:posting_detail' posting.pk %}"{% if posting.pk == active_posting.pk %} aria-current="true"{% endif %}>
+                  <span class="tailor-posting-copy">
+                    <strong>{{ posting.title|default:"Untitled job posting" }}</strong>
+                    {% if posting.employer %}
+                      <span>{{ posting.employer }}</span>
+                    {% endif %}
+                    {% if not posting.title %}
+                      <span>{{ posting.description|truncatewords:11 }}</span>
+                    {% endif %}
+                  </span>
+                  {% if not posting.title or not posting.employer %}<span class="resume-tag warning">Needs details</span>{% endif %}
+                </a>
+              </li>
+            {% empty %}
+              <li class="tailor-posting-empty">You haven’t saved any job postings yet.</li>
+            {% endfor %}
+          </ul>
+        </section>
+      {% endif %}
+    {% if not draft %}<div class="tailor-editor">{% endif %}
+    <div class="resume-left">
+      {% if not draft %}
+      <form class="resume-card resume-job" method="post" action="{% if active_posting %}{% url 'resume:posting_detail' active_posting.pk %}{% elif request.resolver_match.url_name == 'posting_add' %}{% url 'resume:posting_add' %}{% else %}{% url 'resume:posting_list' %}{% endif %}">
+        {% csrf_token %}
+        <header class="posting-editor-heading">
+          <div>
+            <h2>{{ active_posting.title|default:"New job posting" }}</h2>
+            {% if active_posting.employer %}<p class="resume-muted">{{ active_posting.employer }}</p>{% endif %}
+          </div>
+          {% if active_posting %}
+            {% if active_posting.title and active_posting.employer %}<span class="resume-tag match-covered">Ready</span>
+            {% else %}<span class="resume-tag warning">Needs details</span>{% endif %}
+          {% endif %}
+        </header>
+        {% if job_form.non_field_errors %}<div class="resume-generation-error" role="alert">{{ job_form.non_field_errors }}</div>{% endif %}
+        <div class="tailor-job-fields">
+          <div>{{ job_form.title.label_tag }}{{ job_form.title.errors }}{{ job_form.title }}</div>
+          <div>{{ job_form.employer.label_tag }}{{ job_form.employer.errors }}{{ job_form.employer }}</div>
+        </div>
+        {{ job_form.description.label_tag }}
+        {{ job_form.description.errors }}
+        {{ job_form.description }}
+        {% if groq_available %}
+          <label class="resume-ai-option">
+            <input type="checkbox" name="ai_consent" value="1"{% if ai_consent %} checked{% endif %}>
+            <span>Use AI to tailor this résumé
+              <small class="resume-muted">The job description and eligible career evidence are sent to the AI service. Entries marked client-private are excluded.</small>
+            </span>
+          </label>
+        {% endif %}
+        <div class="resume-tools">
+          <button class="resume-button" type="submit" name="action" value="generate" data-pending-label="Generating draft…"{% if not groq_available %} disabled{% endif %}>Generate draft</button>
+          <button class="resume-button secondary" type="submit" name="action" value="save">Save for later</button>
+        </div>
+        {% if not groq_available %}<p class="resume-muted">AI generation is unavailable.</p>{% endif %}
+      </form>
+      {% else %}
+        <section class="resume-card">
+          <h2>Job match</h2>
+          {% if draft.content.matching_method == "groq_tailored" and draft.content.matches %}
+            <p class="resume-muted">Review how your saved achievements match this job and check the source behind each bullet.</p>
+          {% elif draft.content.matching_method == "groq" %}
+            <p class="resume-muted">AI identified job requirements for this version.</p>
+          {% elif draft.content.matching_method == "groq_fallback" or draft.content.matching_method == "fallback" %}
+            <p class="resume-muted">This older draft uses local keyword matching.</p>
+          {% endif %}
+          {% if match_groups %}
+            <p class="resume-muted">Review partial matches to check whether the achievement supports the full requirement.</p>
+            {% for topic, matches in match_groups.items %}
+            <h3 class="match-topic">{{ topic }}</h3>
+            <ul class="match-list">
+              {% for match in matches %}
+                <li>
+                  <div class="match-card-heading">
+                  {% if match.source_id %}
+                    {% if match.in_draft or not match.entry_id %}
+                      <a class="resume-tag {% if match.partial %}warning{% else %}match-covered{% endif %}" href="#source-{{ match.source_id }}">{% if match.partial %}Partial{% else %}Covered{% endif %}</a>
+                    {% else %}
+                      <a class="resume-tag {% if match.partial %}warning{% else %}match-covered{% endif %}" href="{% url 'experience:entry_detail' match.entry_id %}#achievement-{{ match.source_id }}">{% if match.partial %}Partial{% else %}Covered{% endif %}</a>
+                    {% endif %}
+                  {% elif match.qualification %}
+                    <a class="resume-tag {% if match.partial %}warning{% else %}match-covered{% endif %}" href="#draft-qualifications">{% if match.partial %}Partial{% else %}Covered{% endif %}</a>
+                  {% else %}
+                    <span class="resume-tag match-gap">Gap</span>
+                  {% endif %}
+                  {% if match.source_label %}<span class="resume-muted">{{ match.source_label }}</span>
+                  {% elif match.qualification %}<span class="resume-muted">{{ match.qualification }}</span>{% endif %}
+                  </div>
+                  <span>{{ match.requirement }}</span>
+                  {% if not match.source_id and not match.qualification %}<a class="gap-action" href="{% url 'experience:entry_add' %}">Add Entry</a>{% endif %}
+                </li>
+              {% endfor %}
+            </ul>
+            {% endfor %}
+          {% else %}
+            <p class="resume-muted">No job match notes are available for this draft. You can still review and edit the résumé.</p>
+          {% endif %}
+        </section>
+      {% endif %}
+    </div>
+    {% if draft %}
+    <form class="resume-card resume-draft" method="post">
+      {% csrf_token %}
+      <div class="resume-toolbar">
+        <div>
+          <h2>{% if draft.saved %}Saved version{% else %}Résumé draft{% endif %}</h2>
+          {% if groups %}<p class="resume-muted">Single column, plain headings</p>{% endif %}
+        </div>
+        {% if groups %}
+          <div class="resume-tools">
+            <button class="resume-button secondary" type="submit">{% if draft.saved %}Save new version{% else %}Save version{% endif %}</button>
+            {% if draft.saved %}
+              <a class="resume-button" href="{% url 'resume:export_preview' draft.pk %}">Export</a>
+            {% endif %}
+          </div>
+        {% endif %}
+      </div>
+      {% for message in messages %}<p class="draft-saved-notice" role="status">{{ message }}</p>{% endfor %}
+      {% if document_form.candidate_name %}
+        <div class="resume-document-fields">
+          <div>{{ document_form.candidate_name.label_tag }}{{ document_form.candidate_name.errors }}{{ document_form.candidate_name }}</div>
+          <div>{{ document_form.contact.label_tag }}{{ document_form.contact.errors }}{{ document_form.contact }}</div>
+          <div>{{ document_form.summary.label_tag }}{{ document_form.summary.errors }}{{ document_form.summary }}</div>
+        </div>
+      {% endif %}
+      {% for group in groups %}
+        {% ifchanged group.section %}<h3 class="resume-section">{{ group.section }}</h3>{% endifchanged %}
+        <div class="resume-entry">
+          <h4>{{ group.title }}{% if group.role != group.title %} — {{ group.role }}{% endif %}{% if group.organization %}, {{ group.organization }}{% endif %}</h4>
+          {% if group.dates %}<p class="resume-muted">{{ group.dates }}</p>
+          {% elif group.start %}<p class="resume-muted">{{ group.start }} to {{ group.end }}</p>{% endif %}
+          {% for bullet in group.bullets %}
+            <div class="resume-bullet" id="source-{{ bullet.source_id }}">
+              <div>
+                <label class="visually-hidden" for="{{ bullet.field.id_for_label }}">{{ bullet.field.label }}</label>
+                {{ bullet.field.errors }}
+                {{ bullet.field }}
+                {% if bullet.original_kept and bullet.text == bullet.source %}
+                  <p class="resume-muted">Original wording kept to preserve your results and contribution.</p>
+                {% endif %}
+              </div>
+              <details>
+                <summary class="resume-tag">{% if bullet.text != bullet.source %}Rewritten · View original{% else %}View original achievement{% endif %}</summary>
+                <p>{{ bullet.source }}</p>
+                <a href="{% url 'experience:entry_detail' bullet.entry_id %}#achievement-{{ bullet.source_id }}">Open achievement</a>
+              </details>
+            </div>
+          {% endfor %}
+        </div>
+      {% empty %}
+        <p class="resume-muted">No saved contributions matched the requirements in this posting.</p>
+      {% endfor %}
+      {% if document_form.qualification_controls %}
+        <div id="draft-qualifications">
+          {% for qualification in document_form.selected_qualifications %}
+            <h3 class="resume-section">{{ qualification.section }}</h3>
+            <ul>{% for item in qualification.items %}<li>{{ item }}</li>{% endfor %}</ul>
+          {% endfor %}
+          <details class="resume-qualifications"{% if document_form.errors %} open{% endif %}>
+            <summary>Edit qualifications</summary>
+            <input type="hidden" name="qualifications_present" value="1">
+            {% for field in document_form.qualification_controls %}
+              <fieldset>
+                <legend>{{ field.label }}</legend>
+                {{ field.errors }}
+                {{ field }}
+              </fieldset>
+            {% endfor %}
+            <p class="resume-muted">Save a new version to include these selections in downloads.</p>
+          </details>
+        </div>
+      {% endif %}
+    </form>
+    {% endif %}
+    {% if not draft %}</div>{% endif %}
+  </div>
+{% endblock %}

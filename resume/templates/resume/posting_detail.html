@@ -1,0 +1,15 @@
+{% extends "experience/base.html" %}
+
+{% block title %}{{ posting }}{% endblock %}
+{% block content %}
+  <p><a href="{% url 'resume:posting_list' %}">Back to Tailor Résumé</a></p>
+  <h1>{{ posting }}</h1>
+  {% if posting.employer %}<p>{{ posting.employer }}</p>{% endif %}
+  <h2>Job description</h2>
+  <p class="description">{{ posting.description }}</p>
+  <form method="post" action="{% url 'resume:generate' posting.pk %}">
+    {% csrf_token %}
+    <label><input type="checkbox" name="ai_consent" value="1"> Send the job description and eligible career evidence to the AI service</label>
+    <button type="submit">Generate draft</button>
+  </form>
+{% endblock %}

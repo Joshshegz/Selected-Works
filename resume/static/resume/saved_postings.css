@@ -1,0 +1,76 @@
+.tailor-saved {
+    display: grid;
+    gap: .8rem;
+    min-width: 0;
+}
+
+.tailor-saved-heading {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: .6rem;
+}
+
+.tailor-add-posting {
+    display: inline-flex;
+    align-items: center;
+    gap: .35rem;
+    padding: .42rem .65rem;
+    border: 1px solid var(--blue);
+    border-radius: .45rem;
+    color: white;
+    background: var(--blue);
+    font-size: .83rem;
+    font-weight: 650;
+    text-decoration: none;
+}
+
+.tailor-postings {
+    display: grid;
+    gap: .4rem;
+    list-style: none;
+    margin: 0;
+    padding: .55rem;
+    border: 1px solid var(--line);
+    border-radius: .8rem;
+    background: white;
+}
+
+.tailor-postings li { padding: 0; border: 0; }
+
+.tailor-posting {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: .75rem;
+    padding: .62rem .8rem;
+    border: 1px solid transparent;
+    border-radius: .55rem;
+    color: var(--ink);
+    text-decoration: none;
+}
+
+.tailor-posting-copy { display: grid; min-width: 0; gap: .1rem; font-size: .9rem; }
+.tailor-posting-copy > span { color: var(--muted); font-size: .8rem; }
+.tailor-posting[aria-current] { border-color: var(--blue); background: var(--tint); }
+.tailor-posting .resume-tag { flex: none; }
+.tailor-posting:hover { background: var(--tint); }
+.tailor-add-posting:hover { background: var(--theme-blue-hover); }
+.tailor-postings .tailor-posting-empty { color: var(--muted); font-size: .9rem; padding: .4rem 0; }
+.tailor-job-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; }
+.tailor-job-fields input {
+    box-sizing: border-box; width: 100%; min-height: 2.7rem;
+    padding: .55rem .65rem; margin-top: .3rem; font: inherit;
+    color: var(--ink); background: white;
+    border: 1px solid var(--theme-input-border); border-radius: .45rem;
+}
+.tailor-steps { display: flex; flex-wrap: wrap; gap: .65rem .9rem; list-style: none; margin: 0; padding: 0; color: var(--muted); }
+.tailor-steps li { display: inline-flex; align-items: center; gap: .4rem; font-size: .88rem; }
+.tailor-steps span { display: inline-grid; place-items: center; width: 1.55rem; height: 1.55rem; border-radius: 50%; background: var(--tint); color: var(--blue); font-weight: 700; }
+.tailor-steps [aria-current] { color: var(--ink); font-weight: 700; }
+.tailor-steps [aria-current] span { background: var(--blue); color: white; }
+@media (max-width: 480px) {
+    .tailor-job-fields { grid-template-columns: minmax(0, 1fr); }
+    .tailor-posting { flex-wrap: wrap; }
+}
