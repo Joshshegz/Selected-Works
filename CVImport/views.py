@@ -55,6 +55,12 @@ def import_list(request):
 
 @login_required
 def upload(request):
+    if not settings.CV_UPLOAD_STORAGE_READY:
+        return render(
+            request, "cv_import/upload.html",
+            {"storage_unavailable": True},
+            status=503 if request.method == "POST" else 200,
+        )
     form = CVUploadForm(
         request.POST if request.method == "POST" else None,
         request.FILES if request.method == "POST" else None,

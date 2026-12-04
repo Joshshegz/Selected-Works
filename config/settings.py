@@ -116,9 +116,9 @@ if database_url:
     if ON_VERCEL and DATABASES["default"]["ENGINE"] != "django.db.backends.postgresql":
         raise ImproperlyConfigured("DATABASE_URL must point to PostgreSQL on Vercel.")
     if ON_VERCEL:
-        ssl_mode = DATABASES["default"]["OPTIONS"].get("sslmode")
-        if ssl_mode not in ("require", "verify-ca", "verify-full"):
-            DATABASES["default"]["OPTIONS"]["sslmode"] = "require"
+        database_options = DATABASES["default"].setdefault("OPTIONS", {})
+        if database_options.get("sslmode") not in ("require", "verify-ca", "verify-full"):
+            database_options["sslmode"] = "require"
 
 
 # Password validation
@@ -159,23 +159,29 @@ STATIC_URL = "static/"
 STATIC_ROOT = BASE_DIR / "staticfiles"
 MEDIA_ROOT = BASE_DIR / "private_uploads"
 CV_UPLOAD_MAX_MB = 4 if ON_VERCEL else 5
+CV_UPLOAD_STORAGE_READY = not ON_VERCEL
 if ON_VERCEL:
-    STORAGES = {
-        "default": {
-            "BACKEND": "storages.backends.s3.S3Storage",
-            "OPTIONS": {
-                "bucket_name": deployment_value("CV_STORAGE_BUCKET"),
-                "access_key": deployment_value("CV_STORAGE_ACCESS_KEY_ID"),
-                "secret_key": deployment_value("CV_STORAGE_SECRET_ACCESS_KEY"),
-                "region_name": deployment_value("CV_STORAGE_REGION"),
-                "endpoint_url": os.environ.get("CV_STORAGE_ENDPOINT_URL") or None,
-                "addressing_style": "path",
-                "default_acl": None,
-                "file_overwrite": False,
-            },
-        },
-        "staticfiles": {"BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage"},
+    storage_credentials = {
+        "bucket_name": os.environ.get("CV_STORAGE_BUCKET", "").strip(),
+        "access_key": os.environ.get("CV_STORAGE_ACCESS_KEY_ID", "").strip(),
+        "secret_key": os.environ.get("CV_STORAGE_SECRET_ACCESS_KEY", "").strip(),
+        "region_name": os.environ.get("CV_STORAGE_REGION", "").strip(),
     }
+    CV_UPLOAD_STORAGE_READY = all(storage_credentials.values())
+    if CV_UPLOAD_STORAGE_READY:
+        STORAGES = {
+            "default": {
+                "BACKEND": "storages.backends.s3.S3Storage",
+                "OPTIONS": {
+                    **storage_credentials,
+                    "endpoint_url": os.environ.get("CV_STORAGE_ENDPOINT_URL", "").strip() or None,
+                    "addressing_style": "path",
+                    "default_acl": None,
+                    "file_overwrite": False,
+                },
+            },
+            "staticfiles": {"BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage"},
+        }
 LOGIN_REDIRECT_URL = "experience:entry_list"
 GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY", "").strip()
 GEMINI_MODEL = os.environ.get("GEMINI_MODEL", "gemini-3.5-flash-lite")

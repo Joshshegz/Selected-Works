@@ -44,7 +44,7 @@ CV import sends extracted text to the external AI service after you consent. Rem
 
 1. Import the GitHub repository into Vercel. Use the repository root and the Django framework preset. Vercel discovers the WSGI application from `manage.py` and collects static assets automatically. [Vercel’s Django guide](https://vercel.com/docs/frameworks/full-stack/django)
 2. Connect a PostgreSQL database through the Marketplace, such as Neon, or use an existing PostgreSQL instance. Check that the production connection string is available as `DATABASE_URL`. [Postgres on Vercel](https://vercel.com/docs/postgres)
-3. Create a private S3-compatible bucket for uploaded CVs. Keep public access disabled and use credentials scoped to the bucket. AWS S3 and Cloudflare R2 both support this configuration. [Cloudflare R2 credentials](https://developers.cloudflare.com/r2/api/s3/tokens/)
+3. To enable CV uploads, create a private S3-compatible bucket. Keep public access disabled and use credentials scoped to the bucket. The app can deploy before storage is ready, and new CV uploads become available once all four required storage settings are configured and the app is redeployed. [Cloudflare R2 credentials](https://developers.cloudflare.com/r2/api/s3/tokens/)
 4. Add the settings below under **Project Settings → Environment Variables** for **Production**. Enable Vercel’s system environment variables so Django can recognize the deployment host. Use separate resources and secrets if you enable **Preview** deployments. [Vercel environment variables](https://vercel.com/docs/environment-variables/managing-environment-variables)
 
 | Variable | Value |

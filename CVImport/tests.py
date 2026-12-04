@@ -23,6 +23,19 @@ class CVImportTests(TestCase):
         self.other = users.create_user(username="other")
         self.client.force_login(self.owner)
 
+    @override_settings(CV_UPLOAD_STORAGE_READY=False)
+    def test_upload_is_unavailable_without_private_storage(self):
+        url = reverse("cv_import:upload")
+        response = self.client.get(url)
+        self.assertContains(response, "CV upload is unavailable")
+        self.assertNotContains(response, 'enctype="multipart/form-data"')
+        with patch("CVImport.forms.extract_text") as extract:
+            upload = SimpleUploadedFile("cv.pdf", b"test file")
+            response = self.client.post(url, {"file": upload, "ai_consent": "on"})
+            extract.assert_not_called()
+        self.assertContains(response, "CV upload is unavailable", status_code=503)
+        self.assertFalse(CVImport.objects.exists())
+
     @override_settings(CV_UPLOAD_MAX_MB=4)
     def test_rejects_files_above_the_deployment_upload_limit(self):
         url = reverse("cv_import:upload")
