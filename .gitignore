@@ -1,0 +1,6 @@
+/private_uploads/
+/db.sqlite3
+/.env
+/tmp/
+__pycache__/
+*.py[cod]
