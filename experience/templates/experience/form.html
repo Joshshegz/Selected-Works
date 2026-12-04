@@ -1,0 +1,69 @@
+{% extends "experience/base.html" %}
+{% load static %}
+
+{% block title %}{{ title }}{% endblock %}
+{% block extra_head %}
+  <link rel="stylesheet" href="{% static 'experience/entry_list.css' %}">
+{% endblock %}
+{% block content %}
+  <div class="entry-editor">
+    <a class="experience-back" href="{% url 'experience:entry_list' %}">Back to My Experience</a>
+    <div class="experience-heading">
+      <h1>{{ title }}</h1>
+      {% if not entry and form.kind %}
+        <a class="experience-button" href="{% url 'experience:profile_items' %}">+ Skills and languages</a>
+      {% endif %}
+    </div>
+    <form class="experience-card entry-form" method="post">
+      {% csrf_token %}
+      {{ form.non_field_errors }}
+      {% if previous_details %}
+        <details><summary>Previously saved details</summary><p class="description">{{ previous_details }}</p></details>
+      {% endif %}
+      <div class="entry-fields{% if form.kind %} work-fields{% endif %}">
+        {% for field in form %}
+          {% if field.name == "client_details_private" %}
+            <div class="entry-field full-field">
+              <label class="entry-checkbox" for="{{ field.id_for_label }}">{{ field }} Keep client details private</label>
+              {{ field.errors }}
+            </div>
+          {% else %}
+            <div class="entry-field{% if field.name == 'responsibilities' %} full-field{% endif %}">
+              {{ field.label_tag }}
+              {{ field }}
+              {% if field.help_text %}<small id="{{ field.auto_id }}_helptext">{{ field.help_text }}</small>{% endif %}
+              {{ field.errors }}
+            </div>
+          {% endif %}
+        {% endfor %}
+      </div>
+      {% if achievement_forms %}
+        {{ achievement_forms.management_form }}
+        {{ achievement_forms.non_form_errors }}
+        <section class="entry-achievement-blocks" aria-labelledby="edit-achievements">
+          <h2 id="edit-achievements">Achievements</h2>
+          {% for achievement_form in achievement_forms %}
+            <fieldset class="entry-achievement-block">
+              <legend>Achievement {{ forloop.counter }}</legend>
+              {% for hidden in achievement_form.hidden_fields %}{{ hidden }}{{ hidden.errors }}{% endfor %}
+              {{ achievement_form.non_field_errors }}
+              {% for field in achievement_form.visible_fields %}
+                <div class="entry-field">{{ field.label_tag }}{{ field }}{{ field.errors }}</div>
+              {% endfor %}
+            </fieldset>
+          {% empty %}
+            <p class="experience-meta">No achievements saved for this entry yet.</p>
+          {% endfor %}
+        </section>
+      {% endif %}
+      <div class="experience-actions">
+        <button class="experience-button primary" type="submit">Save</button>
+        {% if entry %}
+          <a class="experience-button" href="{% url 'experience:entry_detail' entry.pk %}">Cancel</a>
+        {% else %}
+          <a class="experience-button" href="{% url 'experience:entry_list' %}">Cancel</a>
+        {% endif %}
+      </div>
+    </form>
+  </div>
+{% endblock %}

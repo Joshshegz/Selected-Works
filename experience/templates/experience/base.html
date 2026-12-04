@@ -1,0 +1,35 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}My Experience{% endblock %} | Selected Works</title>
+  <link rel="stylesheet" href="{% static 'experience/theme.css' %}">
+  <style>
+    body { max-width: 44rem; padding: 1.5rem; margin: auto; font: 1rem/1.5 var(--theme-font); background: var(--theme-surface); color: var(--theme-ink); }
+    input[type="text"], input[type="password"], textarea { width: 100%; box-sizing: border-box; }
+    label { display: block; font-weight: 600; }
+    .helptext { color: #4b5563; }
+    .errorlist { color: #a21c24; }
+    .description { white-space: pre-wrap; overflow-wrap: anywhere; }
+  </style>
+  {% block extra_head %}{% endblock %}
+  {% if user.is_authenticated %}
+    <link rel="stylesheet" href="{% static 'experience/workspace_nav.css' %}">
+    <script src="{% static 'experience/workspace_nav.js' %}" defer></script>
+  {% endif %}
+</head>
+<body{% if user.is_authenticated %} class="workspace-shell workspace-{{ request.resolver_match.namespace|default:'settings-page' }}"{% endif %}>
+  {% block navigation %}
+    {% if user.is_authenticated %}
+      {% include "experience/workspace_nav.html" %}
+    {% else %}
+      <header><a href="{% url 'home' %}">Selected Works</a></header>
+    {% endif %}
+  {% endblock %}
+  <main>
+    {% block content %}{% endblock %}
+  </main>
+</body>
+</html>

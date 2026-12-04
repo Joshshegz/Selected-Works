@@ -1,0 +1,42 @@
+{% extends "experience/base.html" %}
+{% load static %}
+{% block title %}Settings{% endblock %}
+{% block extra_head %}
+  <link rel="stylesheet" href="{% static 'experience/settings.css' %}">
+{% endblock %}
+{% block content %}
+  <div class="settings-page">
+    <h1>Settings</h1>
+    <section class="settings-card">
+      <h2>Account</h2>
+      <form class="settings-form" method="post">
+        {% csrf_token %}
+        {{ form.email.label_tag }}
+        {{ form.email }}
+        {{ form.email.errors }}
+        <div class="settings-actions">
+          <button class="settings-button primary" type="submit">Save email</button>
+          <a class="settings-button" href="{% url 'change_password' %}">Change password</a>
+        </div>
+      </form>
+    </section>
+    <section class="settings-card">
+      <h2>Privacy</h2>
+      <div class="settings-policy">
+        <div><h3>Private client details</h3><p>Mark client details private when adding or editing an entry.</p></div>
+        <a href="{% url 'experience:entry_list' %}">My Experience</a>
+      </div>
+      <div class="settings-policy">
+        <div><h3>Job match notes</h3><p>Match notes stay in the app.</p></div>
+        <span class="settings-status">App only</span>
+      </div>
+    </section>
+    <section class="settings-card">
+      <h2>Your data</h2>
+      <div class="settings-data">
+        <p>Download your saved résumés as Word or PDF.</p>
+        <a class="settings-button" href="{% url 'resume:versions' %}">Saved Versions</a>
+      </div>
+    </section>
+  </div>
+{% endblock %}

@@ -1,0 +1,12 @@
+{% extends "registration/auth_base.html" %}
+
+{% block title %}Sign out{% endblock %}
+{% block content %}
+  <h1 id="auth-title">Sign out?</h1>
+  <p class="auth-intro">You’re signed in as <strong>{{ user.get_username }}</strong>.</p>
+  <form class="auth-actions" method="post">
+    {% csrf_token %}
+    <button class="button primary" type="submit">Sign out</button>
+    <a class="button secondary" href="{% url 'experience:entry_list' %}">Stay signed in</a>
+  </form>
+{% endblock %}

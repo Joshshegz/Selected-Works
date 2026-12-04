@@ -1,0 +1,58 @@
+body {
+    max-width: 75rem;
+    padding: clamp(1rem, 3vw, 2rem);
+    background: var(--theme-surface);
+    color: var(--theme-ink);
+}
+.settings-page { max-width: 56rem; margin: clamp(2rem, 5vw, 3.4rem) auto 3rem; display: grid; gap: 1.35rem; }
+.settings-page h1, .settings-page h2, .settings-page h3, .settings-page p { margin: 0; }
+.settings-page h1 { font-size: clamp(2rem, 4vw, 2.65rem); line-height: 1.12; letter-spacing: -.025em; }
+.settings-page h2 { font-size: 1.25rem; }
+.settings-page h3 { font-size: 1rem; }
+.settings-card {
+    padding: clamp(1.2rem, 3.5vw, 1.8rem);
+    border: 1px solid var(--theme-border);
+    border-radius: .8rem;
+    background: white;
+}
+.settings-card > h2 { margin-bottom: 1rem; }
+.settings-form input {
+    box-sizing: border-box;
+    display: block;
+    width: 100%;
+    min-height: 2.8rem;
+    margin-top: .35rem;
+    padding: .55rem .7rem;
+    border: 1px solid var(--theme-input-border);
+    border-radius: .45rem;
+    background: white;
+    color: inherit;
+    font: inherit;
+}
+.settings-actions { display: flex; flex-wrap: wrap; gap: .65rem; padding-top: 1rem; border-top: 1px solid var(--theme-border); margin-top: 1rem; }
+.settings-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    min-height: 2.7rem;
+    padding: .5rem .95rem;
+    border: 1px solid var(--theme-blue);
+    border-radius: .5rem;
+    color: var(--theme-blue);
+    background: white;
+    font: inherit;
+    font-weight: 650;
+    text-decoration: none;
+    cursor: pointer;
+}
+.settings-button:hover { background: var(--theme-tint); }
+.settings-button.primary { background: var(--theme-blue); color: white; }
+.settings-button.primary:hover { background: var(--theme-blue-dark); }
+.settings-policy, .settings-data { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .65rem 1.2rem; }
+.settings-policy + .settings-policy { margin-top: .85rem; padding-top: .85rem; border-top: 1px solid var(--theme-border); }
+.settings-policy p { margin-top: .2rem; }
+.settings-page p { color: var(--theme-muted); }
+.settings-policy a { color: var(--theme-blue); font-weight: 600; }
+.settings-status { background: var(--theme-tint); color: var(--theme-blue); border-radius: 2rem; padding: .2rem .65rem; font-size: .85rem; font-weight: 650; }
+.settings-page :focus-visible { outline: 2px solid var(--theme-blue); outline-offset: 3px; }

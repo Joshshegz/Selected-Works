@@ -1,0 +1,76 @@
+{% extends "experience/base.html" %}
+{% load static %}
+
+{% block title %}{{ title }}{% endblock %}
+{% block extra_head %}
+  <link rel="stylesheet" href="{% static 'experience/entry_list.css' %}">
+  <script src="{% static 'experience/entry_edit.js' %}" defer></script>
+{% endblock %}
+
+{% block content %}
+  <div class="entry-editor entry-edit-page">
+    <a class="experience-back" href="{% url 'experience:entry_list' %}">← Back to My Experience</a>
+    <header class="experience-heading">
+      <div><h1>{{ title }}</h1>{% if entry %}<p>{{ entry.title }}</p>{% endif %}</div>
+      <div class="experience-actions">
+        {% if entry %}<a class="experience-button" href="{% url 'experience:entry_detail' entry.pk %}">Cancel</a>
+        {% else %}<a class="experience-button" href="{% url 'experience:profile_items' %}">Skills and languages</a><a class="experience-button" href="{% url 'experience:entry_list' %}">Cancel</a>{% endif %}
+        <button class="experience-button primary" type="submit" form="edit-entry-form">{% if entry %}Save changes{% else %}Save entry{% endif %}</button>
+      </div>
+    </header>
+    {% if not entry %}
+      <nav class="workspace-tabs" aria-label="Other entry types">
+        <a href="{% url 'experience:credential_add' 'education' %}">Add education</a>
+        <a href="{% url 'experience:credential_add' 'certification' %}">Add certification</a>
+      </nav>
+    {% endif %}
+    <form class="entry-edit-form" id="edit-entry-form" method="post">
+      {% csrf_token %}
+      {{ form.non_field_errors }}
+      <section class="experience-card entry-edit-card" aria-labelledby="entry-role-heading">
+        <h2 id="entry-role-heading">Role &amp; organization</h2>
+        <div class="entry-fields work-fields">
+          {% include "experience/entry_field.html" with field=form.kind only %}
+          {% include "experience/entry_field.html" with field=form.organization only %}
+          {% include "experience/entry_field.html" with field=form.title only %}
+          {% include "experience/entry_field.html" with field=form.role only %}
+          {% include "experience/entry_field.html" with field=form.start_date only %}
+          {% include "experience/entry_field.html" with field=form.end_date only %}
+          <div class="entry-field full-field entry-edit-ongoing">
+            <label class="entry-checkbox">{{ form.ongoing }} Ongoing (Present)</label>
+            {{ form.ongoing.errors }}
+          </div>
+          {% include "experience/entry_field.html" with field=form.source_dates full=True only %}
+          <div class="entry-field full-field entry-edit-privacy">
+            <label class="entry-checkbox">{{ form.client_details_private }} Keep client details private</label>
+            <small>Entries marked private are excluded from AI tailoring.</small>
+            {{ form.client_details_private.errors }}
+          </div>
+          {% include "experience/entry_field.html" with field=form.responsibilities full=True only %}
+        </div>
+      </section>
+      <section class="experience-card entry-edit-card" aria-labelledby="edit-achievements">
+        <div class="entry-edit-section-heading">
+          <div>
+            <h2 id="edit-achievements">Achievements</h2>
+            <p class="experience-meta">Distinguish your personal contribution from team outcomes.</p>
+          </div>
+          <button class="experience-button" type="button" data-add-achievement hidden>{% include "experience/icon.html" with icon="add" only %}Add achievement</button>
+        </div>
+        {{ achievement_forms.management_form }}
+        {{ achievement_forms.non_form_errors }}
+        <div class="entry-edit-achievements" data-achievement-rows>
+          {% for achievement_form in achievement_forms %}
+            {% include "experience/edit_achievement_row.html" with achievement=achievement_form number=forloop.counter only %}
+          {% empty %}
+            <p class="experience-meta" data-empty-achievements>{% if entry %}No achievements saved for this entry yet.{% else %}Add a result or contribution from this role.{% endif %}</p>
+          {% endfor %}
+        </div>
+        <template data-achievement-template>
+          {% include "experience/edit_achievement_row.html" with achievement=achievement_forms.empty_form number="__number__" only %}
+        </template>
+        {% if entry %}<noscript><p><a href="{% url 'experience:achievement_add' entry.pk %}">Add achievement</a></p></noscript>{% endif %}
+      </section>
+    </form>
+  </div>
+{% endblock %}

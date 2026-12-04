@@ -1,0 +1,43 @@
+@font-face {
+    font-family: "PT Sans";
+    src: url("fonts/pt-sans-regular.ttf") format("truetype");
+    font-weight: 400;
+    font-display: swap;
+}
+@font-face {
+    font-family: "PT Sans";
+    src: url("fonts/pt-sans-bold.ttf") format("truetype");
+    font-weight: 700;
+    font-display: swap;
+}
+@font-face {
+    font-family: "PT Serif";
+    src: url("fonts/pt-serif-bold.ttf") format("truetype");
+    font-weight: 700;
+    font-display: swap;
+}
+
+:root {
+    color-scheme: light;
+    --theme-font: "PT Sans", system-ui, sans-serif;
+    --theme-display: "PT Serif", Georgia, serif;
+    --theme-blue: #0037b0;
+    --theme-blue-dark: #002682;
+    --theme-blue-hover: #1d4ed8;
+    --theme-ink: #1a1b23;
+    --theme-muted: #434655;
+    --theme-border: #d5d7e4;
+    --theme-input-border: #747686;
+    --theme-accent-border: #0037b0;
+    --theme-surface: #f7f8fc;
+    --theme-tint: #efefff;
+    --theme-hover: #f3f2fe;
+    --theme-card-radius: 8px;
+    --theme-control-radius: 6px;
+}
+
+a { color: var(--theme-blue-dark); }
+:focus-visible { outline: 2px solid var(--theme-blue); outline-offset: 3px; }
+.site-icon { width: 1.2em; height: 1.2em; flex: none; }
+.site-brand { display: inline-flex; align-items: center; gap: .55rem; color: var(--theme-ink); font-size: 1.125rem; font-weight: 700; text-decoration: none; }
+.site-brand .site-icon { color: var(--theme-blue); font-size: 1.2rem; }

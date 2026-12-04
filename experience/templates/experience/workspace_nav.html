@@ -1,0 +1,18 @@
+<header class="workspace-header">
+  <div class="workspace-masthead">
+    <a class="site-brand" href="{% url 'home' %}">{% include "experience/icon.html" with icon="works" only %}Selected Works</a>
+    <button type="button" class="workspace-menu-toggle" aria-controls="workspace-menu" aria-expanded="false" aria-label="Workspace menu" hidden>{% include "experience/icon.html" with icon="menu" only %}</button>
+  </div>
+  <div class="workspace-menu" id="workspace-menu">
+  <nav class="workspace-links" aria-label="Workspace">
+    <a href="{% url 'experience:entry_list' %}"{% if request.resolver_match.namespace == "experience" or request.resolver_match.namespace == "cv_import" %} aria-current="page"{% endif %}>{% include "experience/icon.html" with icon="experience" only %}My Experience</a>
+    <a href="{% url 'resume:posting_list' %}"{% if request.resolver_match.namespace == "resume" and request.resolver_match.url_name != "versions" and request.resolver_match.url_name != "export_preview" %} aria-current="page"{% endif %}>{% include "experience/icon.html" with icon="tailor" only %}Tailor Résumé</a>
+    <a href="{% url 'resume:versions' %}"{% if request.resolver_match.url_name == "versions" or request.resolver_match.url_name == "export_preview" %} aria-current="page"{% endif %}>{% include "experience/icon.html" with icon="versions" only %}Saved Versions</a>
+    <a href="{% url 'account_settings' %}"{% if request.resolver_match.url_name == "account_settings" or request.resolver_match.url_name == "change_password" %} aria-current="page"{% endif %}>{% include "experience/icon.html" with icon="settings" only %}Settings</a>
+  </nav>
+  <div class="workspace-account">
+    <a href="{% url 'account_settings' %}" aria-label="Account settings"{% if request.resolver_match.url_name == "account_settings" %} aria-current="page"{% endif %}>{{ user.email|default:user.get_username }}</a>
+    {% include "registration/signout.html" %}
+  </div>
+  </div>
+</header>

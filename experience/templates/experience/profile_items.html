@@ -1,0 +1,47 @@
+{% extends "experience/base.html" %}
+{% load static %}
+
+{% block title %}Skills and Languages{% endblock %}
+{% block extra_head %}
+  <link rel="stylesheet" href="{% static 'experience/entry_list.css' %}">
+  <script src="{% static 'experience/profile_items.js' %}" defer></script>
+{% endblock %}
+{% block content %}
+  <div class="entry-editor">
+    <a class="experience-back" href="{% url 'experience:entry_list' %}?category=skills">Back to My Experience</a>
+    <div class="experience-heading">
+      <div><h1>Skills and Languages</h1><p>Choose an option to add or remove it, or add your own below.</p></div>
+    </div>
+    {% if form.errors %}<div class="experience-empty" role="alert">{{ form.errors }}</div>{% endif %}
+    <div class="experience-profile-grid">
+      {% for section in sections %}
+        <section class="experience-card experience-profile" id="{{ section.kind }}">
+          <h2>{{ section.kind.label }}</h2>
+          <div class="experience-checklist" role="group" aria-label="{{ section.kind.label }} checklist">
+            {% for label, selected in section.choices %}
+              <form method="post" action="{% url 'experience:profile_items' %}" data-profile-choice>
+                {% csrf_token %}
+                <input type="hidden" name="kind" value="{{ section.kind }}">
+                <input type="hidden" name="label" value="{{ label }}">
+                <button class="experience-choice" type="submit" name="action" value="{{ selected|yesno:'remove,add' }}" aria-pressed="{{ selected|yesno:'true,false' }}">
+                  <span class="experience-check" aria-hidden="true">{% if selected %}✓{% endif %}</span>{{ label }}
+                </button>
+              </form>
+            {% endfor %}
+          </div>
+          <p class="experience-save-error" role="status" data-profile-status></p>
+          <form class="experience-custom" method="post">
+            {% csrf_token %}
+            <input type="hidden" name="kind" value="{{ section.kind }}">
+            <input type="hidden" name="action" value="add">
+            <label for="custom-{{ section.kind }}">Add a {{ section.kind }}</label>
+            <div class="experience-custom-field">
+              <input id="custom-{{ section.kind }}" name="label" maxlength="80" required placeholder="{% if section.kind == 'skill' %}e.g. Social media analytics{% else %}e.g. Portuguese{% endif %}">
+              <button class="experience-button primary" type="submit" aria-label="Add {{ section.kind }}">+</button>
+            </div>
+          </form>
+        </section>
+      {% endfor %}
+    </div>
+  </div>
+{% endblock %}

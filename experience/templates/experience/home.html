@@ -1,0 +1,149 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Bring your work history together and see what fits each job application.">
+  <title>Selected Works | One work history. A résumé for each role.</title>
+  <link rel="stylesheet" href="{% static 'experience/theme.css' %}">
+  <link rel="stylesheet" href="{% static 'experience/home.css' %}">
+  <script src="{% static 'experience/home.js' %}" defer></script>
+</head>
+<body class="landing-page">
+  <header class="landing-header">
+    <div class="wrap masthead">
+    <a href="{% url 'home' %}" class="site-brand">{% include "experience/icon.html" with icon="works" only %}Selected Works</a>
+    <nav aria-label="Main navigation">
+      <a href="#how-it-works">How it works</a>
+      {% if user.is_authenticated %}
+        <a href="{% url 'experience:entry_list' %}">My Experience</a>
+        {% include "registration/signout.html" %}
+      {% else %}
+        <a class="button primary nav-sign-in" href="{% url 'login' %}">Sign in</a>
+      {% endif %}
+    </nav>
+    </div>
+  </header>
+  <main>
+    <section class="hero-band">
+      <div class="wrap hero">
+        <div class="hero-copy">
+          <h1>One work history. A résumé for each role.</h1>
+          <p>Save your jobs, freelance projects, short contracts, and volunteer work in one place. Then choose the achievements and skills that fit each application.</p>
+          <div class="actions">
+            <a class="button primary" href="{% url 'cv_import:upload' %}">{% include "experience/icon.html" with icon="upload" only %}Import your CV</a>
+            <a class="button secondary" href="#sample">Try a sample</a>
+          </div>
+        </div>
+        <section class="hero-preview" aria-labelledby="hero-preview-heading">
+          <div class="hero-preview-heading">
+            <h2 id="hero-preview-heading">From work history to résumé</h2>
+            <div class="role-switch hero-role-switch" role="group" aria-label="Preview role" hidden>
+              {% for role in sample_roles %}
+                <button type="button" data-role="{{ role.key }}" aria-pressed="{{ forloop.first|yesno:'true,false' }}" aria-controls="hero-{{ role.key }}">{{ role.short_title }}</button>
+              {% endfor %}
+            </div>
+          </div>
+          <div aria-live="polite">
+            {% for role in sample_roles %}
+              <div class="hero-version" id="hero-{{ role.key }}" data-hero-version="{{ role.key }}"{% if not forloop.first %} hidden{% endif %}>
+                <div class="hero-version-heading">
+                  <h3>{{ role.title }}</h3>
+                  <span class="selection-badge">{{ role.bullets|length }} bullet{{ role.bullets|length|pluralize }} selected</span>
+                </div>
+                <ul class="hero-bullet">
+                  <li><span class="hero-bullet-source">{{ role.bullets.0.text }}</span><span class="hero-bullet-typed" aria-hidden="true" hidden></span></li>
+                </ul>
+                <ul class="hero-skills" aria-label="Selected skills">
+                  {% for skill in role.skills|slice:":2" %}<li>{{ skill }}</li>{% endfor %}
+                </ul>
+              </div>
+            {% endfor %}
+          </div>
+        </section>
+      </div>
+    </section>
+    <section class="wrap sample" id="sample" aria-labelledby="sample-title">
+      <div class="sample-heading">
+        <div>
+          <h2 id="sample-title">Try a sample</h2>
+          <p>Switch roles to compare the sample résumés. Select a bullet to see the saved experience it came from.</p>
+        </div>
+        <div class="role-switch" role="group" aria-label="Sample role" hidden>
+          {% for role in sample_roles %}
+            <button type="button" data-role="{{ role.key }}" aria-pressed="{{ forloop.first|yesno:'true,false' }}" aria-controls="sample-{{ role.key }}">{{ role.title }}</button>
+          {% endfor %}
+        </div>
+      </div>
+      <div class="sample-grid">
+      <div class="sample-card">
+        <h3>Sample history</h3>
+        <ul class="source-list">
+          {% for key, item in sample_experience.items %}
+            <li data-source="{{ key }}"{% if key in initial_sample_sources %} class="included{% if key == initial_sample_sources.0 %} featured{% endif %}"{% endif %}>
+              <div><strong>{{ item.title }}</strong><p class="sample-item-meta">{{ item.organization }} · {{ item.dates }}</p><p data-source-detail>{{ item.text }}</p></div>
+              <span class="badge" data-kind="{{ item.kind }}">{% if key in initial_sample_sources %}In résumé{% else %}{{ item.kind }}{% endif %}</span>
+            </li>
+          {% endfor %}
+        </ul>
+      </div>
+      <div>
+        <div class="paper">
+          <h3>Hannah Morales</h3>
+          <p class="sample-item-meta">hannah@example.com · Portland, OR</p>
+          {% for role in sample_roles %}
+            <div class="sample-version" id="sample-{{ role.key }}" data-version="{{ role.key }}"{% if not forloop.first %} hidden{% endif %}>
+              <span class="sample-target">Tailored for {{ role.title }}</span>
+              <p class="label">Summary</p>
+              <p class="sample-resume-copy">{{ role.summary }}</p>
+              <p class="label">Selected skills</p>
+              <p class="sample-resume-copy">{{ role.skills|join:" · " }}</p>
+              <p class="label">Selected experience</p>
+              {% for bullet in role.bullets %}
+                <h4>{{ bullet.title }}</h4>
+                <p class="sample-item-meta">{{ bullet.organization }} · {{ bullet.dates }}</p>
+                <ul><li><button type="button" class="bullet" data-evidence="{{ bullet.source }}" data-requirement="{{ bullet.requirement }}" aria-pressed="false">{{ bullet.text }}</button></li></ul>
+              {% endfor %}
+            </div>
+          {% endfor %}
+          <aside class="evidence" id="sample-inspector" hidden>
+            <div class="sample-evidence-heading">
+              <strong>Original experience</strong>
+              <button type="button" id="close-sample-inspector" aria-label="Close original experience">×</button>
+            </div>
+            <p id="sample-evidence" role="status"></p>
+          </aside>
+        </div>
+      </div>
+      </div>
+    </section>
+    <section class="steps" id="how-it-works">
+      <div class="wrap steps-layout">
+        <div>
+        <h2>How it works</h2>
+        <p>Three steps from your CV to a résumé tailored to the job.</p>
+        <ol>
+          <li>{% include "experience/icon.html" with icon="upload" only %}<div><h3>1. Import and review a CV</h3><p>Upload a text-based PDF or Word file, then check the roles, dates, and achievements before saving.</p></div></li>
+          <li>{% include "experience/icon.html" with icon="experience" only %}<div><h3>2. Add work your CV left out</h3><p>Save projects, contracts, volunteer roles, and certifications in your work history.</p></div></li>
+          <li>{% include "experience/icon.html" with icon="tailor" only %}<div><h3>3. Tailor a résumé to a job</h3><p>Paste the job description, review the evidence, then save a version and download it as Word or PDF.</p></div></li>
+        </ol>
+        </div>
+        <aside class="landing-trust">
+          {% include "experience/icon.html" with icon="verified" only %}
+          <h3>Built to keep your record accurate</h3>
+          <p>Entries marked client-private are excluded during AI tailoring. Team outcomes stay separate from your personal contributions, and every draft bullet links to its saved source.</p>
+          <a class="button primary" href="{% url 'cv_import:upload' %}">{% include "experience/icon.html" with icon="upload" only %}Import your CV</a>
+        </aside>
+      </div>
+    </section>
+  </main>
+  <footer class="landing-footer">
+    <div class="wrap">
+      <span>Selected Works · Career archive and résumé builder</span>
+      {% if user.is_authenticated %}<a href="{% url 'experience:entry_list' %}">My Experience</a>
+      {% else %}<a href="{% url 'login' %}">Sign in to your workspace</a>{% endif %}
+    </div>
+  </footer>
+</body>
+</html>

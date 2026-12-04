@@ -1,0 +1,25 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}{% endblock %} | Selected Works</title>
+  <link rel="stylesheet" href="{% static 'experience/theme.css' %}">
+  <link rel="stylesheet" href="{% static 'experience/home.css' %}">
+  <link rel="stylesheet" href="{% static 'experience/auth.css' %}">
+</head>
+<body class="auth-shell">
+  <header class="auth-header">
+    <div class="wrap masthead">
+      <a class="site-brand" href="{% url 'home' %}">{% include "experience/icon.html" with icon="works" only %}Selected Works</a>
+      <a href="{% url 'home' %}">Back to landing</a>
+    </div>
+  </header>
+  <main class="auth-main">
+    <section class="auth-card" aria-labelledby="auth-title">
+      {% block content %}{% endblock %}
+    </section>
+  </main>
+</body>
+</html>

@@ -1,0 +1,141 @@
+{% extends "experience/base.html" %}
+{% load static %}
+
+{% block extra_head %}
+  <link rel="stylesheet" href="{% static 'experience/entry_list.css' %}">
+{% endblock %}
+
+{% block content %}
+  <div class="experience-heading">
+    <div>
+      <h1>My Experience</h1>
+      <p>Your master history. Tailored résumés draw from these entries.</p>
+    </div>
+    <div class="experience-actions">
+      <a class="experience-button" href="{% url 'cv_import:list' %}">{% include "experience/icon.html" with icon="upload" only %}Import CV</a>
+      <a class="experience-button primary" href="{% url 'experience:entry_add' %}">{% include "experience/icon.html" with icon="add" only %}Add Entry</a>
+    </div>
+  </div>
+  <nav class="experience-filters" aria-label="Filter experience">
+    {% for value, label in filters.items %}
+      <a href="?category={{ value }}"{% if category == value %} aria-current="page"{% endif %}>{{ label }}</a>
+    {% endfor %}
+  </nav>
+  <div class="experience-overview">
+  {% if not entries and not has_details and category == "all" %}
+    <section class="experience-empty experience-start">
+      <h2>No experience yet</h2>
+      <p class="experience-meta">Import a CV or add your first entry to get started.</p>
+      <div class="experience-actions">
+        <a class="experience-button primary" href="{% url 'cv_import:upload' %}">Import your CV</a>
+        <a class="experience-button" href="{% url 'experience:entry_add' %}">Add Entry</a>
+      </div>
+    </section>
+  {% endif %}
+  {% for group in work_groups %}
+    <section class="experience-section">
+    <div class="experience-section-heading">
+      <h2>{{ group.title }} <span class="experience-tag">{{ group.entries|length }}</span></h2>
+      <a class="experience-add" href="{% url 'experience:entry_add' %}?kind={{ group.kind }}" aria-label="Add to {{ group.title }}">{% include "experience/icon.html" with icon="add" only %}Add</a>
+    </div>
+    {% if group.entries %}
+    <ul class="experience-list">
+      {% for entry in group.entries %}
+        <li class="experience-card">
+          <div>
+            <div class="experience-card-heading">
+              <h2><a href="{% url 'experience:entry_detail' entry.pk %}">{{ entry.title }}</a></h2>
+              <span class="experience-tag">{% if entry.kind == "employment" %}Job{% else %}{{ entry.get_kind_display }}{% endif %}</span>
+              {% if entry.client_details_private %}<span class="experience-tag private">Client private</span>{% endif %}
+            </div>
+            <p class="experience-meta">
+              {% if entry.role != entry.title %}{{ entry.role }} · {% endif %}
+              {% if entry.organization %}{{ entry.organization }} · {% endif %}
+              {{ entry.display_dates }}
+            </p>
+            <p class="experience-count">
+              {{ entry.achievement_count }} achievement{{ entry.achievement_count|pluralize }}
+              {% if entry.team_outcome_count %} · {{ entry.personal_count }} personal, {{ entry.team_outcome_count }} team result{{ entry.team_outcome_count|pluralize }}{% endif %}
+            </p>
+          </div>
+          <div class="experience-card-actions">
+            <a class="experience-button" href="{% url 'experience:entry_edit' entry.pk %}" aria-label="Edit {{ entry.title }}">Edit</a>
+            <a class="experience-remove" href="{% url 'experience:remove_item' 'entry' entry.pk %}" aria-label="Remove {{ entry.title }}">Remove</a>
+          </div>
+        </li>
+      {% endfor %}
+    </ul>
+    {% elif entries or has_details or category != "all" %}
+      <p class="experience-meta">No {{ group.title|lower }} added yet.</p>
+    {% endif %}
+    </section>
+  {% endfor %}
+  {% if sections %}<div class="experience-credential-grid">{% endif %}
+    {% for section in sections %}
+      <section class="experience-section">
+      <div class="experience-section-heading">
+        <h2>{{ section.title }} <span class="experience-tag">{{ section.items|length }}</span></h2>
+        <a class="experience-add" href="{{ section.add_url }}" aria-label="Add to {{ section.title }}">{% include "experience/icon.html" with icon="add" only %}Add</a>
+      </div>
+      {% if section.items %}
+      <ul class="experience-list">
+      {% for item in section.items %}
+        <li class="experience-card">
+          <div>
+            {% if item.credential.title %}
+              <h3>{{ item.credential.title }}</h3>
+              <p class="experience-meta">{{ item.credential.institution }}{% if item.credential.year %} · {{ item.credential.year|stringformat:"d" }}{% endif %}{% if item.credential.ongoing %} · In progress{% endif %}</p>
+              {% if item.credential.link %}<a href="{{ item.credential.link }}">View credential link</a>{% endif %}
+            {% else %}
+              <p class="experience-meta description">{{ item.text }}</p>
+            {% endif %}
+          </div>
+          <div class="experience-card-actions">
+            <a class="experience-button" href="{{ item.edit_url }}" aria-label="Edit {{ section.title }} entry">Edit</a>
+            <a class="experience-remove" href="{{ item.remove_url }}" aria-label="Remove {{ section.title }} entry">Remove</a>
+          </div>
+        </li>
+      {% endfor %}
+      </ul>
+      {% else %}
+        <p class="experience-meta">No {{ section.title|lower }} added yet.</p>
+      {% endif %}
+      </section>
+    {% endfor %}
+  {% if sections %}</div>{% endif %}
+  {% if profiles %}
+    <div class="experience-profile-grid" aria-label="Profile details">
+      {% for profile in profiles %}
+        <section class="experience-card experience-profile">
+          <div class="experience-card-heading">
+            <h2>{{ profile.title }}</h2>
+            <a class="experience-plus" href="{% url 'experience:profile_items' %}#{% if profile.title == 'Skills' %}skill{% else %}language{% endif %}" aria-label="Add to {{ profile.title }}">{% include "experience/icon.html" with icon="add" only %}</a>
+          </div>
+          {% if profile.items %}
+            <ul class="experience-chips">
+              {% for item in profile.items %}
+                <li class="experience-tag experience-removable-chip">{{ item.label }} <a class="experience-remove" href="{% url 'experience:remove_item' 'profile' item.pk %}" aria-label="Remove {{ item.label }}">×</a></li>
+              {% endfor %}
+            </ul>
+          {% elif not profile.imports %}
+            <p class="experience-meta">No {{ profile.title|lower }} added yet.</p>
+          {% endif %}
+          {% if profile.imports %}
+            <ul class="experience-imported-details">
+              {% for item in profile.imports %}
+                <li>
+                  <p class="experience-meta description">{{ item.text }}</p>
+                  <div class="experience-card-actions">
+                    <a class="experience-button" href="{{ item.edit_url }}" aria-label="Edit imported {{ profile.title|lower }}">Edit</a>
+                    <a class="experience-remove" href="{{ item.remove_url }}" aria-label="Remove imported {{ profile.title|lower }}">Remove</a>
+                  </div>
+                </li>
+              {% endfor %}
+            </ul>
+          {% endif %}
+        </section>
+      {% endfor %}
+    </div>
+  {% endif %}
+  </div>
+{% endblock %}

@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg">
+  <symbol id="works" viewBox="0 0 24 24"><path d="M5 6H3v15h14v-2M7 3h14v14H7zM10 7h8m-8 4h8"/></symbol>
+  <symbol id="experience" viewBox="0 0 24 24"><path d="M8 7V4h8v3M3 8h18v12H3zM3 13h18m-11 0v2h4v-2"/></symbol>
+  <symbol id="tailor" viewBox="0 0 24 24"><path d="M5 3h9l4 4v5m-4-9v5h4M5 3v18h9M8 12h4m-4 4h3m4 3 1-4 4-4 2 2-4 4z"/></symbol>
+  <symbol id="versions" viewBox="0 0 24 24"><path d="M3 6h7l2 2h9v12H3zM7 12h10m-10 4h7"/></symbol>
+  <symbol id="settings" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/><path fill="white" d="M8 4h3v4H8zM14 10h3v4h-3zM7 16h3v4H7z"/></symbol>
+  <symbol id="menu" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></symbol>
+  <symbol id="upload" viewBox="0 0 24 24"><path d="M4 16v4h16v-4M12 15V4m-4 4 4-4 4 4"/></symbol>
+  <symbol id="download" viewBox="0 0 24 24"><path d="M4 16v4h16v-4M12 4v11m-4-4 4 4 4-4"/></symbol>
+  <symbol id="add" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="verified" viewBox="0 0 24 24"><path d="M12 3 4 6v5c0 4.5 3 7.8 8 10 5-2.2 8-5.5 8-10V6zM8.5 12l2.5 2.5 4.5-4.5"/></symbol>
+</svg>

@@ -1,0 +1,18 @@
+{% extends "experience/base.html" %}
+{% load static %}
+{% block title %}Remove entry{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'experience/entry_list.css' %}">{% endblock %}
+{% block content %}
+  <div class="entry-editor">
+    <div class="experience-heading"><h1>Remove this entry?</h1></div>
+    <form class="experience-card entry-form" method="post">
+      {% csrf_token %}
+      <p class="description">{{ item_title }}</p>
+      {% if kind == "entry" %}<p>This also removes the entry’s achievements from My Experience.</p>{% endif %}
+      <div class="experience-actions">
+        <button class="experience-button experience-danger" type="submit">Remove</button>
+        <a class="experience-button" href="{% url 'experience:entry_list' %}">Cancel</a>
+      </div>
+    </form>
+  </div>
+{% endblock %}

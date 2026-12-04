@@ -1,0 +1,14 @@
+{% extends "registration/auth_base.html" %}
+
+{% block title %}Sign in{% endblock %}
+{% block content %}
+  <h1 id="auth-title">Sign in</h1>
+  <p class="auth-intro">Access your work history, CV imports, and tailored résumés.</p>
+  <form class="auth-form" method="post">
+    {% csrf_token %}
+    {% include "registration/fields.html" %}
+    <input type="hidden" name="next" value="{{ next }}">
+    <button class="button primary" type="submit">Sign in</button>
+  </form>
+  <p class="auth-footer">New to Selected Works? <a href="{% url 'signup' %}{% if next %}?next={{ next|urlencode:"" }}{% endif %}">Create an account</a>.</p>
+{% endblock %}

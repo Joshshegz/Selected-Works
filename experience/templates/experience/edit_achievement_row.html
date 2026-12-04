@@ -1,0 +1,8 @@
+<fieldset class="entry-achievement-block">
+  <legend>Achievement {{ number }}</legend>
+  {% for field in achievement.hidden_fields %}{{ field }}{{ field.errors }}{% endfor %}
+  {{ achievement.non_field_errors }}
+  {% include "experience/entry_field.html" with field=achievement.contribution only %}
+  {% include "experience/entry_field.html" with field=achievement.team_outcome only %}
+  <label class="entry-checkbox entry-remove-achievement">{{ achievement.DELETE }} Remove on save</label>
+</fieldset>

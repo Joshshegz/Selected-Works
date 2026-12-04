@@ -1,0 +1,75 @@
+{% extends "experience/base.html" %}
+{% load static %}
+
+{% block title %}{{ entry.title }}{% endblock %}
+{% block extra_head %}
+  <link rel="stylesheet" href="{% static 'experience/entry_list.css' %}">
+{% endblock %}
+{% block content %}
+  <div class="entry-detail-page">
+    <a class="experience-back" href="{% url 'experience:entry_list' %}">← Back to My Experience</a>
+
+    <section class="experience-card entry-summary" aria-labelledby="entry-title">
+      <header class="entry-detail-heading">
+        <div>
+          <div class="entry-badges">
+            <span class="experience-tag">{{ entry.get_kind_display }}</span>
+            {% if entry.client_details_private %}<span class="experience-tag private">Client private</span>{% endif %}
+          </div>
+          <h1 id="entry-title">{{ entry.title }}</h1>
+        </div>
+        <a class="experience-button" href="{% url 'experience:entry_edit' entry.pk %}">Edit Entry</a>
+      </header>
+      <dl class="entry-summary-details">
+        <div><dt>Role</dt><dd>{{ entry.role }}</dd></div>
+        {% if entry.organization %}
+          <div><dt>Organization or client</dt><dd>{{ entry.organization }}</dd></div>
+        {% endif %}
+        {% if entry.display_dates %}
+          <div><dt>Dates</dt><dd>{{ entry.display_dates }}</dd></div>
+        {% endif %}
+      </dl>
+      {% if entry.responsibilities %}
+        <div class="entry-responsibilities">
+          <h2>Responsibilities</h2>
+          <p class="description">{{ entry.responsibilities }}</p>
+        </div>
+      {% endif %}
+    </section>
+
+    {% with achievements=entry.achievements.all %}
+      <section class="entry-detail-achievements" aria-labelledby="entry-achievements-heading">
+        <header class="entry-detail-heading">
+          <h2 id="entry-achievements-heading">Achievements <span class="experience-tag">{{ achievements|length }}</span></h2>
+          <a class="experience-button primary" href="{% url 'experience:achievement_add' entry.pk %}">{% include "experience/icon.html" with icon="add" only %}Add Achievement</a>
+        </header>
+        <ul class="entry-achievement-list">
+          {% for achievement in achievements %}
+            <li class="experience-card entry-achievement-card" id="achievement-{{ achievement.pk }}">
+              <div class="entry-achievement-content">
+                {% if achievement.contribution %}
+                  <div>
+                    <h3 class="experience-tag">Personal contribution</h3>
+                    <p class="description">{{ achievement.contribution }}</p>
+                  </div>
+                {% endif %}
+                {% if achievement.team_outcome %}
+                  <div>
+                    <h3 class="experience-tag entry-team-tag">Team outcome</h3>
+                    <p class="description">{{ achievement.team_outcome }}</p>
+                  </div>
+                {% endif %}
+              </div>
+              <a class="experience-button" href="{% url 'experience:achievement_edit' entry.pk achievement.pk %}" aria-label="Edit achievement {{ forloop.counter }}">Edit</a>
+            </li>
+          {% empty %}
+            <li class="experience-card entry-achievement-empty">
+              <p>No achievements yet.</p>
+              <p class="experience-meta">Add a personal contribution or team outcome from this role.</p>
+            </li>
+          {% endfor %}
+        </ul>
+      </section>
+    {% endwith %}
+  </div>
+{% endblock %}
