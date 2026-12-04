@@ -1,3 +1,4 @@
+from django.conf import settings
 from django.contrib.auth.decorators import login_required
 from django.db import transaction
 from django.db.models import Count, Q
@@ -47,7 +48,9 @@ def import_list(request):
         entry_count=Count("blocks"),
         pending_count=Count("blocks", filter=Q(blocks__approved=False, blocks__discarded=False)),
     ).order_by("-pk")
-    return render(request, "cv_import/list.html", {"imports": imports})
+    return render(request, "cv_import/list.html", {
+        "imports": imports, "upload_max_mb": settings.CV_UPLOAD_MAX_MB,
+    })
 
 
 @login_required

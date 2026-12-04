@@ -1,6 +1,11 @@
 {% extends "cv_import/import_base.html" %}
+{% load static %}
 
 {% block title %}Upload a CV{% endblock %}
+{% block extra_head %}
+  {{ block.super }}
+  <script src="{% static 'cv_import/upload.js' %}" defer></script>
+{% endblock %}
 {% block content %}
   {% include "cv_import/page_header.html" with active="upload" %}
   {% include "cv_import/steps.html" with step="upload" only %}

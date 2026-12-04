@@ -1,4 +1,5 @@
 from django import forms
+from django.conf import settings
 from django.core.validators import FileExtensionValidator
 
 from experience.forms import EntryForm
@@ -12,16 +13,25 @@ class CVUploadForm(forms.Form):
         label="CV file",
         validators=[FileExtensionValidator(["pdf", "docx"])],
         widget=forms.ClearableFileInput(attrs={"accept": ".pdf,.docx"}),
-        help_text="Choose a PDF or DOCX up to 5 MB.",
     )
     ai_consent = forms.BooleanField(
         label="I’ve removed any private client details and agree to send the extracted CV text to the AI service for processing.",
     )
 
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.upload_limit = settings.CV_UPLOAD_MAX_MB * 1_000_000
+        self.upload_message = f"Choose a PDF or DOCX up to {settings.CV_UPLOAD_MAX_MB} MB."
+        self.fields["file"].help_text = self.upload_message
+        self.fields["file"].widget.attrs.update({
+            "data-max-bytes": self.upload_limit,
+            "data-size-error": self.upload_message,
+        })
+
     def clean_file(self):
         upload = self.cleaned_data["file"]
-        if upload.size > 5_000_000:
-            raise forms.ValidationError("Choose a file up to 5 MB.")
+        if upload.size > self.upload_limit:
+            raise forms.ValidationError(self.upload_message)
         try:
             self.extracted_text = extract_text(upload)
         except CVReadError as error:

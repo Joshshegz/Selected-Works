@@ -4,7 +4,7 @@ from unittest.mock import patch
 
 from django.contrib.auth import get_user_model
 from django.core.files.uploadedfile import SimpleUploadedFile
-from django.test import TestCase
+from django.test import TestCase, override_settings
 from django.urls import reverse
 
 from experience.models import Entry
@@ -22,6 +22,17 @@ class CVImportTests(TestCase):
         self.owner = users.create_user(username="owner")
         self.other = users.create_user(username="other")
         self.client.force_login(self.owner)
+
+    @override_settings(CV_UPLOAD_MAX_MB=4)
+    def test_rejects_files_above_the_deployment_upload_limit(self):
+        url = reverse("cv_import:upload")
+        self.assertContains(self.client.get(url), 'data-max-bytes="4000000"')
+        upload = SimpleUploadedFile("oversized.pdf", b"x" * 4_000_001)
+        with patch("CVImport.forms.extract_text") as extract:
+            response = self.client.post(url, {"file": upload, "ai_consent": "on"})
+            extract.assert_not_called()
+        self.assertContains(response, "Choose a PDF or DOCX up to 4 MB.")
+        self.assertFalse(CVImport.objects.exists())
 
     def test_review_word_document_before_saving_entries(self):
         from docx import Document

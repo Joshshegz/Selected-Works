@@ -31,7 +31,7 @@
       <h2 id="import-empty-title">Import your first CV</h2>
       <p>Review the extracted entries before adding them to My Experience.</p>
       <a class="import-button" href="{% url 'cv_import:upload' %}">Upload a CV</a>
-      <p class="import-formats">PDF or DOCX · Up to 5 MB</p>
+      <p class="import-formats">PDF or DOCX · Up to {{ upload_max_mb }} MB</p>
     </section>
   {% endif %}
 {% endblock %}
