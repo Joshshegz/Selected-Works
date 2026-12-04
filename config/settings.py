@@ -13,6 +13,7 @@ https://docs.djangoproject.com/en/5.2/ref/settings/
 import os
 from pathlib import Path
 
+from django.core.exceptions import ImproperlyConfigured
 from django.core.management.utils import get_random_secret_key
 from dotenv import load_dotenv
 
@@ -21,16 +22,37 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 load_dotenv(BASE_DIR / ".env", override=False)
 
 
-# Quick-start development settings - unsuitable for production
-# See https://docs.djangoproject.com/en/5.2/howto/deployment/checklist/
+def deployment_value(name):
+    value = os.environ.get(name, "").strip()
+    if not value:
+        raise ImproperlyConfigured(f"Set {name} in the deployment environment.")
+    return value
 
-# SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = os.environ.get("DJANGO_SECRET_KEY") or get_random_secret_key()
 
-# SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+ON_VERCEL = os.environ.get("VERCEL") == "1"
+DEBUG = not ON_VERCEL
+SECRET_KEY = (
+    deployment_value("DJANGO_SECRET_KEY") if ON_VERCEL
+    else os.environ.get("DJANGO_SECRET_KEY") or get_random_secret_key()
+)
 
-ALLOWED_HOSTS = []
+ALLOWED_HOSTS = [
+    host.strip()
+    for host in os.environ.get("DJANGO_ALLOWED_HOSTS", "").split(",")
+    if host.strip()
+]
+if ON_VERCEL:
+    ALLOWED_HOSTS.extend(
+        os.environ[name] for name in ("VERCEL_URL", "VERCEL_BRANCH_URL", "VERCEL_PROJECT_PRODUCTION_URL")
+        if os.environ.get(name)
+    )
+    if not ALLOWED_HOSTS:
+        raise ImproperlyConfigured("Set DJANGO_ALLOWED_HOSTS or expose Vercel's system environment variables.")
+    SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+    SECURE_SSL_REDIRECT = True
+    SESSION_COOKIE_SECURE = True
+    CSRF_COOKIE_SECURE = True
+    SECURE_HSTS_SECONDS = 31536000
 
 
 # Application definition
@@ -86,6 +108,17 @@ DATABASES = {
         "NAME": BASE_DIR / "db.sqlite3",
     }
 }
+database_url = deployment_value("DATABASE_URL") if ON_VERCEL else os.environ.get("DATABASE_URL")
+if database_url:
+    import dj_database_url
+
+    DATABASES["default"] = dj_database_url.parse(database_url)
+    if ON_VERCEL and DATABASES["default"]["ENGINE"] != "django.db.backends.postgresql":
+        raise ImproperlyConfigured("DATABASE_URL must point to PostgreSQL on Vercel.")
+    if ON_VERCEL:
+        ssl_mode = DATABASES["default"]["OPTIONS"].get("sslmode")
+        if ssl_mode not in ("require", "verify-ca", "verify-full"):
+            DATABASES["default"]["OPTIONS"]["sslmode"] = "require"
 
 
 # Password validation
@@ -123,7 +156,26 @@ USE_TZ = True
 # https://docs.djangoproject.com/en/5.2/howto/static-files/
 
 STATIC_URL = "static/"
+STATIC_ROOT = BASE_DIR / "staticfiles"
 MEDIA_ROOT = BASE_DIR / "private_uploads"
+CV_UPLOAD_MAX_MB = 4 if ON_VERCEL else 5
+if ON_VERCEL:
+    STORAGES = {
+        "default": {
+            "BACKEND": "storages.backends.s3.S3Storage",
+            "OPTIONS": {
+                "bucket_name": deployment_value("CV_STORAGE_BUCKET"),
+                "access_key": deployment_value("CV_STORAGE_ACCESS_KEY_ID"),
+                "secret_key": deployment_value("CV_STORAGE_SECRET_ACCESS_KEY"),
+                "region_name": deployment_value("CV_STORAGE_REGION"),
+                "endpoint_url": os.environ.get("CV_STORAGE_ENDPOINT_URL") or None,
+                "addressing_style": "path",
+                "default_acl": None,
+                "file_overwrite": False,
+            },
+        },
+        "staticfiles": {"BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage"},
+    }
 LOGIN_REDIRECT_URL = "experience:entry_list"
 GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY", "").strip()
 GEMINI_MODEL = os.environ.get("GEMINI_MODEL", "gemini-3.5-flash-lite")
